@@ -1,25 +1,59 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-typedef uint64_t UInt;
-typedef int64_t Int;
-typedef array<Int,3> Point3i;
-
-vector<string> Split(const string& str, const string& delim=" \n\t") {
-    vector<string> parts;
-    size_t pos = 0;
-    while (pos < str.length())
-    {
-        size_t pos_next = str.find_first_of(delim, pos);
-        if (pos_next > pos)
-        {
-            parts.push_back(str.substr(pos, pos_next-pos));
-        }
-        pos = pos_next == string::npos? string::npos : pos_next + 1;
-    }
-    return parts;
+vector<int64_t> BuildColorMap()
+{
+    vector<int64_t> colormap(128);
+    colormap['r'] = 0;
+    colormap['o'] = 1;
+    colormap['y'] = 2;
+    colormap['g'] = 3;
+    colormap['b'] = 4;
+    colormap['v'] = 5;
+    return colormap;
 }
+
+int64_t ColorToIndex(char c)
+{
+    static auto colormap = BuildColorMap();
+    return colormap[static_cast<size_t>(c)];
+}
+
+int64_t DistanceToNextColor(char c, char n)
+{
+    static constexpr int64_t MAX_DIST = 6;
+    int64_t ic = ColorToIndex(c);
+    int64_t in = ColorToIndex(n);
+    int64_t d = (in - ic + MAX_DIST) % MAX_DIST;
+    if (d == 0)
+    {
+        d = MAX_DIST;
+    }
+    return d;
+}
+
 
 int main()
 {
+    std::vector<int64_t> colorCount(128);
+    string program;
+    cin >> program;
+
+    for (char c : program)
+    {
+        colorCount[c]++;
+    }
+
+    string colors = "rvbgyo";
+    char c = 'r';
+    int64_t ans = 0;
+    for (char n : colors)
+    {
+        if (colorCount[n] > 0)
+        {
+            ans += DistanceToNextColor(c, n) + (colorCount[n]-1)*DistanceToNextColor(n, n);
+            c = n;
+        }
+    }
+    cout << ans << endl;
 }
